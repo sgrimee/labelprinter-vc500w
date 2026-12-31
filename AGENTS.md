@@ -161,6 +161,10 @@ If printed labels have text that's too small or unreadable:
 - Left padding: ~124px (~2 characters)
 - Right padding: ~124px (~2 characters)
 
+## Changelog
+
+Add every user-visible change to `CHANGELOG.md` under *Unreleased*, in the same commit or PR as the change.
+
 ## Code Style Guidelines
 
 ### Imports & Formatting
