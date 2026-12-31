@@ -10,6 +10,7 @@ Python CLI tools for controlling the [Brother VC-500W](https://www.brother-usa.c
 - 🔧 Horizontal and vertical text support
 - 📬 Optional CUPS queue mode with job management
 - 🏷️ gLabels templates for all cassette widths — see [contrib/glabels](contrib/glabels/README.md)
+- 🖨️ CUPS backend: print from any app (gLabels, LibreOffice, …) in vivid mode with cut modes — see [contrib/cups](contrib/cups/README.md)
 - 🚀 Easy installation with `uv tool` or Nix
 
 Fork from [m7i.org/projects/labelprinter-linux-python-for-vc-500w](https://m7i.org/projects/labelprinter-linux-python-for-vc-500w/)
