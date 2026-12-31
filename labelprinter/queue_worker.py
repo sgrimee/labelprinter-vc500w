@@ -26,6 +26,9 @@ except ImportError:
 
 from labelprinter.print_text import load_config
 
+# Seconds on top of the label-raw timeouts, for connecting and sending the image
+TIMEOUT_MARGIN = 60
+
 
 class QueueWorker:
     """Processes print jobs from CUPS queue"""
@@ -227,6 +230,11 @@ class QueueWorker:
             self.log(f"[DRY RUN] Would print: {job_file}", force=True)
             return (True, None, False)
 
+        # label-raw may wait print_timeout for an idle printer, then again for
+        # the print answer, so only a hung command should hit our own limit.
+        print_timeout = int(self.config.get("print_timeout", 120))
+        limit = 2 * print_timeout + TIMEOUT_MARGIN
+
         # Build label-raw command
         cmd = [
             "label-raw",
@@ -234,6 +242,8 @@ class QueueWorker:
             self.config["host"],
             "--print-jpeg",
             str(job_file),
+            "--timeout",
+            str(print_timeout),
             "--direct",  # Force direct printing (avoid re-queuing to CUPS)
         ]
 
@@ -249,7 +259,7 @@ class QueueWorker:
                 cmd,
                 capture_output=True,
                 text=True,
-                timeout=120,  # Same timeout as direct printing
+                timeout=limit,
             )
 
             if result.returncode == 0:
@@ -292,9 +302,11 @@ class QueueWorker:
                 return (False, clean_error, False)  # Don't retry
 
         except subprocess.TimeoutExpired:
-            error = "Print command timed out (120s)"
+            error = (
+                f"Print command timed out ({limit}s), the label may have been printed"
+            )
             self.log(f"✗ Job {job_id} timed out", force=True)
-            return (False, error, True)  # Retry timeout
+            return (False, error, False)  # A retry could print it twice
 
         except Exception as e:
             error = f"Unexpected error: {str(e)}"
