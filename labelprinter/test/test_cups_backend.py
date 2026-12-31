@@ -1,6 +1,9 @@
+import io
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 from PIL import Image
 
@@ -108,6 +111,49 @@ class TestRenderPages(unittest.TestCase):
             os.mkdir(work)
             pages = cb.render_pages(src, work, 317)
             self.assertEqual(len(pages), 1)
+
+
+class TestCopies(unittest.TestCase):
+    def _run(self, copies, use_file):
+        """Run a one-page job, return (exit code, labels printed, log lines)."""
+        page = io.BytesIO()
+        Image.new("RGB", (317, 600), "white").save(page, "PNG", dpi=(317, 317))
+        printer = mock.Mock()
+        printer.get_configuration.return_value = SimpleNamespace(tape_width=1.0)
+        printer.get_status.return_value = SimpleNamespace(print_state="IDLE")
+        with tempfile.TemporaryDirectory() as tmp:
+            argv = ["vc500w", "1", "user", "title", copies, ""]
+            if use_file:
+                argv.append(os.path.join(tmp, "job.png"))
+                with open(argv[-1], "wb") as f:
+                    f.write(page.getvalue())
+            env = {"DEVICE_URI": "vc500w://printer.invalid/", "TMPDIR": tmp}
+            stdin = SimpleNamespace(buffer=io.BytesIO(page.getvalue()))
+            with mock.patch.object(cb, "Connection"), mock.patch.object(
+                cb, "LabelPrinter", return_value=printer
+            ), mock.patch.object(cb.sys, "stdin", stdin), mock.patch.object(
+                cb.signal, "signal"
+            ), mock.patch.object(cb, "log") as log:
+                code = cb.run(argv, env)
+        lines = ["%s: %s" % call.args for call in log.call_args_list]
+        return code, printer.print_jpeg.call_count, lines
+
+    def test_file_job_prints_all_copies(self):
+        code, printed, lines = self._run("2", use_file=True)
+        self.assertEqual((code, printed), (cb.CUPS_BACKEND_OK, 2))
+        self.assertIn("INFO: done, 2 label(s) printed", lines)
+
+    def test_stdin_job_prints_each_page_once(self):
+        code, printed, lines = self._run("2", use_file=False)
+        self.assertEqual((code, printed), (cb.CUPS_BACKEND_OK, 1))
+        self.assertIn("INFO: done, 1 label(s) printed", lines)
+        self.assertEqual([x for x in lines if x.startswith("PAGE")], ["PAGE: 1 1"])
+
+    def test_invalid_copies_cancel_the_job(self):
+        for use_file in (True, False):
+            with self.subTest(use_file=use_file):
+                code, printed, _ = self._run("two", use_file)
+                self.assertEqual((code, printed), (cb.CUPS_BACKEND_CANCEL, 0))
 
 
 if __name__ == "__main__":

@@ -200,6 +200,8 @@ def run(argv, env):
         host, port, uri_query = parse_device_uri(env.get("DEVICE_URI", argv[0]))
         settings = resolve_settings(uri_query, parse_options(argv[5]))
         copies = max(1, int(argv[4] or 1))
+        if len(argv) == 6:
+            copies = 1  # job on stdin: the CUPS filters already made the copies
     except ValueError as e:
         log("ERROR", str(e))
         return CUPS_BACKEND_CANCEL

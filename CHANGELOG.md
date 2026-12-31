@@ -31,3 +31,5 @@ Changes made before this file was started are in the git history.
   ([#3](https://github.com/sgrimee/labelprinter-vc500w/pull/3), @joshii-h)
 - `label-raw` no longer leaves a temporary `.jpg` behind when converting other image formats.
   ([#2](https://github.com/sgrimee/labelprinter-vc500w/pull/2), @joshii-h)
+- The `vc500w` CUPS backend no longer multiplies copies when it receives the job on stdin.
+  ([#8](https://github.com/sgrimee/labelprinter-vc500w/issues/8))
