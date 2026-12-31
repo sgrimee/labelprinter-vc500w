@@ -655,7 +655,7 @@ The dev shell includes:
 - uv for package management
 - mise for task running
 - chafa for terminal image preview
-- black, flake8, pytest for code quality
+- ruff, mypy, pytest for code quality (installed by `uv sync`)
 
 ### Running tests
 
@@ -673,8 +673,8 @@ mise run test-printer
 ### Code style
 
 The project follows these conventions:
-- Code formatting: `black`
-- Linting: `flake8`
+- Linting and autofixes: `ruff` (`mise run format`)
+- Type checking: `mypy` (`mise run type-check`)
 - Import style: standard lib, then third-party, then local
 - Naming: PascalCase for classes, snake_case for functions/variables
 

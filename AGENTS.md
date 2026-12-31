@@ -164,7 +164,7 @@ If printed labels have text that's too small or unreadable:
 ## Code Style Guidelines
 
 ### Imports & Formatting
-- Use `black` for code formatting
+- Use `ruff` for linting and autofixes (`mise run format`)
 - Import standard library modules first, then third-party, then local modules
 - Use semicolon separators for imports on same line (existing convention)
 - Follow existing import patterns in the codebase
