@@ -25,6 +25,9 @@ Changes made before this file was started are in the git history.
 
 ### Fixed
 
+- The queue worker no longer reprints a label when its print command times out. Its limit now follows
+  `print_timeout`, and a timed-out job stays in the queue as failed.
+  ([#6](https://github.com/sgrimee/labelprinter-vc500w/issues/6))
 - Printing no longer blocks until the timeout after a label has already printed.
   ([#1](https://github.com/sgrimee/labelprinter-vc500w/pull/1), @joshii-h)
 - 50 mm tape, which the printer reports as 51 mm, now uses the 50 mm font preset.
